@@ -1,0 +1,32 @@
+name: Build Fallout Web
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-web.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch upstream engine
+        run: git clone --recursive https://github.com/K1ngst0m/fallout1-ce-web.git engine
+      - name: Install Emscripten
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git
+          cd emsdk
+          ./emsdk install 4.0.23
+          ./emsdk activate 4.0.23
+      - name: Compile
+        run: |
+          source emsdk/emsdk_env.sh
+          emcmake cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j 2
+      - name: Collect browser files
+        run: |
+          mkdir -p dist
+          cp build/fallout-ce.html dist/index.html
+          cp build/fallout-ce.js build/fallout-ce.wasm dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fallout-web
+          path: dist/
