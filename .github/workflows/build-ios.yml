@@ -11,7 +11,7 @@ jobs:
       - name: Fetch upstream
         run: git clone --recursive https://github.com/alexbatalov/fallout1-ce.git engine
       - name: Configure
-        run: cmake -S engine -B build -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+        run: cmake -S engine -B build -G Xcode -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
       - name: Compile
         run: cmake --build build --config Release --parallel 2
       - name: Package unsigned IPA
