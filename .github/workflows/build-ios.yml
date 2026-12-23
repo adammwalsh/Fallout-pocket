@@ -1,0 +1,27 @@
+name: Build Fallout iOS
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-ios.yml'
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Fetch upstream
+        run: git clone --recursive https://github.com/alexbatalov/fallout1-ce.git engine
+      - name: Configure
+        run: cmake -S engine -B build -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+      - name: Compile
+        run: cmake --build build --config Release --parallel 2
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          APP=$(find build -name fallout-ce.app -type d | head -1)
+          test -n "$APP"
+          cp -R "$APP" Payload/
+          zip -qry fallout-pocket-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fallout-ios-unsigned
+          path: fallout-pocket-unsigned.ipa
